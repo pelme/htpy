@@ -452,15 +452,16 @@ def test_convert_django_template_url() -> None:
         """
         <a href="{% url "move_spam" %}">Add spam</a>
         """,
-        import_mode="no",
+        import_mode="h",
         django=True,
         formatter=RuffFormatter(),
     )
 
     assert actual == textwrap.dedent("""\
     from django.urls import reverse
+    import htpy as h
 
-    a(href=reverse("move_spam"))["Add spam"]
+    h.a(href=reverse("move_spam"))["Add spam"]
     """)
 
 
@@ -469,15 +470,16 @@ def test_convert_django_template_static() -> None:
         """
         <script type="text/javascript" src="{% static "egg.js" %}"></script>
         """,
-        import_mode="no",
+        import_mode="h",
         django=True,
         formatter=RuffFormatter(),
     )
 
     assert actual == textwrap.dedent("""\
     from django.templatetags.static import static
+    import htpy as h
 
-    script(type="text/javascript", src=static("egg.js"))
+    h.script(type="text/javascript", src=static("egg.js"))
     """)
 
 
@@ -488,15 +490,18 @@ def test_convert_django_template_csrf() -> None:
             {% csrf_token %}
         </form>
         """,
-        import_mode="no",
+        import_mode="h",
         django=True,
         formatter=RuffFormatter(),
     )
 
     assert actual == textwrap.dedent("""\
     from django.middleware import csrf
+    import htpy as h
 
-    form(method="post")[csrf.get_token(request),]
+    h.form(method="post")[
+        h.input(type="hidden", name="csrfmiddlewaretoken", value=csrf.get_token(request)),
+    ]
     """)
 
 
@@ -517,7 +522,7 @@ def test_convert_django_template_comments() -> None:
             {% endcomment %}
         </div>
         """,
-        import_mode="no",
+        import_mode="h",
         django=True,
         formatter=RuffFormatter(),
     )
@@ -525,12 +530,14 @@ def test_convert_django_template_comments() -> None:
     assert (
         actual
         == """\
-div[  # inline comment
-    p["egg"],  # multiline comment", div[p["bacon"], "
+import htpy as h
+
+h.div[  # inline comment
+    h.p["egg"],  # multiline comment", h.div[h.p["bacon"], "
     # (
-    #  p["egg"], "
+    #  h.p["egg"], "
     # ) if state else "",
-    # p["spam"]], "
+    # h.p["spam"]], "
 ]\n"""
     )
 
@@ -542,15 +549,16 @@ def test_convert_django_template_filters() -> None:
             {{ value|add: "2" }}
         </div>
         """,
-        import_mode="no",
+        import_mode="h",
         django=True,
         formatter=RuffFormatter(),
     )
 
     assert actual == textwrap.dedent("""\
     from django.template.defaultfilters import add
+    import htpy as h
 
-    div[f" {add(value, '2')}"]
+    h.div[f" {add(value, '2')}"]
     """)
 
 
@@ -561,13 +569,14 @@ def test_convert_django_template_filters2() -> None:
             {{ value|lower }}
         </div>
         """,
-        import_mode="no",
+        import_mode="h",
         django=True,
         formatter=RuffFormatter(),
     )
 
     assert actual == textwrap.dedent("""\
     from django.template.defaultfilters import lower
+    import htpy as h
 
-    div[f" {lower(value)}"]
+    h.div[f" {lower(value)}"]
     """)
