@@ -331,7 +331,7 @@ class HTPYParser(HTMLParser):
             for index, block in enumerate(self._blocks):
                 o = o.replace(f"{{%{index}%}}", f"{{% {block} %}}")
 
-            o = template2htpy(o)
+            o = template2htpy(o, import_mode)
 
         if formatter:
             return formatter.format(o)
@@ -370,7 +370,7 @@ def handle_f_string(string: str) -> str:
     return string
 
 
-def template2htpy(string: str) -> str:
+def template2htpy(string: str, import_mode: t.Literal["yes", "h", "no"]) -> str:
     from inspect import getmembers, isfunction
 
     from django.template import base, defaultfilters
@@ -506,7 +506,8 @@ def template2htpy(string: str) -> str:
                 strip_surrounding_quote = True
 
             elif contents == "csrf_token":
-                contents = "csrf.get_token(request),"
+                import_string = "h." if import_mode == "h" else ""
+                contents = f'{import_string}input(type="hidden", name="csrfmiddlewaretoken", value=csrf.get_token(request)),'  # noqa: E501
                 add_imports.add("from django.middleware import csrf\n")
                 strip_surrounding_quote = True
 
@@ -539,7 +540,8 @@ def template2htpy(string: str) -> str:
 
         parsed.append(contents)
 
-    parsed = list(add_imports) + parsed
+    if import_mode != "no":
+        parsed = list(add_imports) + parsed
 
     joined = "".join(parsed)
     joined = joined.replace(",,", ",")
