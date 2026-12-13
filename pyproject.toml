@@ -32,8 +32,8 @@ dev = [
     { include-group = "tests" },
 ]
 docs = [
-    "mkdocs-material==9.5.12",
-    "mkdocs-redirects==1.2.2",
+    "mkdocs-material==9.8.2",
+    "mkdocs-redirects==1.2.3",
 ]
 mypy = ["mypy"]
 pyright = ["pyright"]
@@ -133,7 +133,7 @@ commands = [
 
 [tool.tox.env.docs]
 dependency_groups = ["docs"]
-commands = [["mkdocs", "build", "--site-dir={envtmpdir}"]]
+commands = [["properdocs", "build", "--site-dir={envtmpdir}"]]
 
 [tool.tox.env.mypy]
 dependency_groups = ["tests", "mypy"]
