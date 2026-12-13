@@ -271,10 +271,10 @@ class HTPYParser(HTMLParser):
                         unique_tags.add(c.python_element_name)
                         _tags_from_children(c)
 
-            for t in self._collected:
-                if isinstance(t, Tag):
-                    unique_tags.add(t.python_element_name)
-                    _tags_from_children(t)
+            for tag in self._collected:
+                if isinstance(tag, Tag):
+                    unique_tags.add(tag.python_element_name)
+                    _tags_from_children(tag)
 
             sorted_tags = list(unique_tags)
             sorted_tags.sort()
@@ -290,8 +290,8 @@ class HTPYParser(HTMLParser):
 
         else:
             o += "["
-            for t in self._collected:
-                o += _serialize(t, shorthand_id_class, use_h_prefix) + ","
+            for tag in self._collected:
+                o += _serialize(tag, shorthand_id_class, use_h_prefix) + ","
             o = o[:-1] + "]"
 
         if formatter:
