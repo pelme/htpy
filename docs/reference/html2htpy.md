@@ -5,6 +5,10 @@ The `html2htpy` command converts HTML code to htpy Python code.
 
 Looking to convert existing HTML? See the [Convert HTML to htpy guide](../how-to/convert-html.md).
 
+!!! warning "Security considerations"
+    html2htpy is meant to be used with trusted content only. That means something like HTML files and templates from your project. It also assumes that you look at the code before it is being run. html2htpy produces htpy Python code on a best effort basis.
+
+    The current implementation of html2htpy is vulnerable to injection attacks that can produce Python code that does execute arbitrary code. Contributions/improvements to html2htpy are always welcome but these problems will not be consider a security bug. See [issue #185](https://github.com/pelme/htpy/issues/185) for more details.
 ```
 usage: html2htpy [-h] [-f {auto,ruff,black,none}] [-i {yes,h,no}] [--no-shorthand] [input]
 
