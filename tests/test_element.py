@@ -1,6 +1,7 @@
+from typing import assert_type
+
 import markupsafe
 import pytest
-from typing_extensions import assert_type
 
 import htpy
 from htpy import Element, break_, class_, del_, div, imaginary, imaginary_

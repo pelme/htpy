@@ -7,10 +7,10 @@ import pathlib
 import re
 import typing as t
 from collections.abc import Iterator
+from typing import assert_type
 
 import pytest
 from markupsafe import Markup
-from typing_extensions import assert_type
 
 from htpy import (
     Element,
