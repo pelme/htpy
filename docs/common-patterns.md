@@ -28,14 +28,18 @@ from django.http import HttpRequest, HttpResponse
 
 from .components import greeting_page
 
+
 def greeting(request: HttpRequest) -> HttpResponse:
-    return HttpResponse(greeting_page(
-        name=request.GET.get("name", "anonymous"),
-    ))
+    return HttpResponse(
+        greeting_page(
+            name=request.GET.get("name", "anonymous"),
+        )
+    )
 ```
 
 ```py title="components.py"
 from htpy import Renderable, body, html, h1
+
 
 def greeting_page(*, name: str) -> Renderable:
     return html[body[h1[f"hi {name}!"]]]
@@ -73,7 +77,8 @@ import datetime
 from htpy import Node, Renderable, body, div, h1, head, html, p, title
 
 
-def base_layout(*,
+def base_layout(
+    *,
     page_title: str | None = None,
     extra_head: Node = None,
     content: Node = None,
@@ -107,7 +112,6 @@ def about_page() -> Renderable:
             p["We love creating web sites!"],
         ],
     )
-
 ```
 
 ### UI Components
@@ -175,8 +179,8 @@ With the `@with_children` decorator you can convert a component like this:
 ```py
 from htpy import Node, Renderable
 
-def my_component(*, title: str, children: Node) -> Renderable:
-    ...
+
+def my_component(*, title: str, children: Node) -> Renderable: ...
 ```
 
 That is used like this:
@@ -190,9 +194,9 @@ Into a component that is defined like this:
 ```py
 from htpy import Node, Renderable, with_children
 
+
 @with_children
-def my_component(children: Node, *, title: str) -> Renderable:
-    ...
+def my_component(children: Node, *, title: str) -> Renderable: ...
 ```
 
 And that is used like this, just like any HTML element:
@@ -218,8 +222,8 @@ Theme = Literal["light", "dark"]
 
 theme_context: Context[Theme] = Context("theme", default="light")
 
+
 @with_children
 @theme_context.consumer
-def my_component(theme: Theme, children: Node, *, extra: str) -> Renderable:
-    ...
+def my_component(theme: Theme, children: Node, *, extra: str) -> Renderable: ...
 ```

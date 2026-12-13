@@ -41,10 +41,9 @@ from htpy import ul, li
 
 from myapp.models import Article
 
+
 def article_list(request):
-    return StreamingHttpResponse(ul[
-        (li[article.title] for article in Article.objects.all())
-    ])
+    return StreamingHttpResponse(ul[(li[article.title] for article in Article.objects.all())])
 ```
 
 ## Using Callables to Delay Evaluation
@@ -59,10 +58,12 @@ then calls `calculate_magic_number`.
 import time
 from htpy import div, h1
 
+
 def calculate_magic_number() -> str:
     time.sleep(1)
     print("  (running the complex calculation...)")
     return "42"
+
 
 element = div[
     h1["Welcome to my page"],
@@ -109,5 +110,4 @@ print(
     ]
 )
 # output: <div><h1>Fibonacci!</h1>fib(20)=6765</div>
-
 ```

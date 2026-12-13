@@ -56,9 +56,7 @@ This mode will use `import htpy as h` instead of importing individual elements f
 ```py title="$ html2htpy --imports=h example.html"
 import htpy as h
 
-h.section("#main-section.hero.is-link")[
-    h.p(".subtitle.is-3.is-spaced")["Welcome"]
-]
+h.section("#main-section.hero.is-link")[h.p(".subtitle.is-3.is-spaced")["Welcome"]]
 ```
 
 ## id/classes conversion
@@ -77,9 +75,7 @@ By default, id/classes will be converted to the shorthand notation:
 ```py title="$ html2htpy example.html"
 from htpy import p, section
 
-section("#main-section.hero.is-link")[
-    p(".subtitle.is-3.is-spaced")["Welcome"]
-]
+section("#main-section.hero.is-link")[p(".subtitle.is-3.is-spaced")["Welcome"]]
 ```
 
 ### Explicit id/class attributes
@@ -89,9 +85,7 @@ Use the `--no-shorthand` flag to get explicit `id` and `class_` asttributes:
 ```py title="$ html2htpy --no-shorthand example.html"
 from htpy import p, section
 
-section(id="main-section", class_="hero is-link")[
-    p(class_="subtitle is-3 is-spaced")["Welcome"]
-]
+section(id="main-section", class_="hero is-link")[p(class_="subtitle is-3 is-spaced")["Welcome"]]
 ```
 
 ## Django/Jinja variable conversion

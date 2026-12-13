@@ -94,11 +94,9 @@ powershell Get-Clipboard | html2htpy > output.py
 ```
 
 ``` py title="html2htpy output"
-
 from htpy import div
 
-div[f"hi { name }!"]
-
+div[f"hi {name}!"]
 ```
 
 ### Limitations
@@ -129,12 +127,12 @@ See the example below:
 from htpy import body, h1, h2, h3, li, ol, p
 
 body[
-    h1[f"{ heading }"],
-    p[f"Welcome to our cooking site, { user.name }!"],
-    h2[f"Recipe of the Day: { recipe.name }"],
-    p[f"{ recipe.description }"],
+    h1[f"{heading}"],
+    p[f"Welcome to our cooking site, {user.name}!"],
+    h2[f"Recipe of the Day: {recipe.name}"],
+    p[f"{recipe.description}"],
     h3["Instructions:"],
-    ol[" {% for step in recipe.steps %}", li[f"{ step }"], " {% endfor %}"],
+    ol[" {% for step in recipe.steps %}", li[f"{step}"], " {% endfor %}"],
 ]
 ```
 

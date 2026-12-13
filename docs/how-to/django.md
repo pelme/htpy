@@ -10,6 +10,7 @@ htpy elements can be passed directly to `HttpResponse`:
 from django.http import HttpResponse
 from htpy import html, body, div
 
+
 def my_view(request):
     return HttpResponse(html[body[div["Hi Django!"]]])
 ```
@@ -38,9 +39,13 @@ from htpy import h1
 
 
 def index(request):
-    return render(request, "base.html", {
-        "content": h1["Welcome to my site!"],
-    })
+    return render(
+        request,
+        "base.html",
+        {
+            "content": h1["Welcome to my site!"],
+        },
+    )
 ```
 
 ## Render a form
@@ -68,7 +73,6 @@ def my_form(request: HttpRequest) -> HttpResponse:
         return HttpResponse(my_form_success_page())
 
     return HttpResponse(my_form_page(request, my_form=form))
-
 ```
 
 ```py title="components.py"

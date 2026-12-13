@@ -44,7 +44,6 @@ def bootstrap_badge(
     style: Literal["primary", "success", "danger"] = "primary",
 ) -> Element:
     return span(f".badge.text-bg-{style}")[text]
-
 ```
 
 ## Renderable
@@ -81,6 +80,7 @@ Use `Node` when you want to create a wrapper function to be flexible with what y
 
 ```python
 from htpy import Node, Renderable, div
+
 
 def bootstrap_alert(contents: Node) -> Renderable:
     return div(".alert", role="alert")[contents]

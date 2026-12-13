@@ -10,8 +10,10 @@ Components can be defined as an `async def` function. When rendering, htpy will 
 from htpy import li
 import asyncio
 
+
 async def get_text() -> str:
     return "hi!"
+
 
 async def my_text() -> Renderable:
     results = await get_text()
@@ -25,9 +27,11 @@ htpy will consume async iterators:
 ```py
 from htpy import ul, li
 
+
 async def my_items() -> AsyncIterator[Renderable]:
     yield li["a"]
     yield li["b"]
+
 
 def my_list() -> Renderable:
     return ul[my_items()]

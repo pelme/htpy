@@ -62,7 +62,7 @@ You can use this to conditionally render content with inline `and` and
 >>> print(div[error and b[error]])
 <div></div>
 
->>> error = 'Enter a valid email address.'
+>>> error = "Enter a valid email address."
 >>> print(div[error and b[error]])
 <div><b>Enter a valid email address.</b></div>
 
@@ -160,7 +160,7 @@ used in Python identifiers, use underscore (`_`) instead:
 
 ```pycon title="Using custom elements"
 >>> from htpy import my_custom_element
->>> print(my_custom_element['hi!'])
+>>> print(my_custom_element["hi!"])
 <my-custom-element>hi!</my-custom-element>
 
 ```
@@ -186,7 +186,7 @@ use `Markup` to mark it as safe:
 >>> from markdown import markdown
 >>> from markupsafe import Markup
 >>> from htpy import div
->>> print(div[Markup(markdown('# Hi'))])
+>>> print(div[Markup(markdown("# Hi"))])
 <div><h1>Hi</h1></div>
 
 ```
@@ -369,7 +369,13 @@ Attributes via id/class shorthand, keyword arguments and dictionary can be combi
 
 ```pycon title="Specifying attribute via multiple arguments"
 >>> from htpy import label
->>> print(label("#myid.foo.bar", {'for': "somefield"}, name="myname",))
+>>> print(
+...     label(
+...         "#myid.foo.bar",
+...         {"for": "somefield"},
+...         name="myname",
+...     )
+... )
 <label id="myid" class="foo bar" for="somefield" name="myname"></label>
 
 ```
@@ -414,7 +420,6 @@ children one piece at a time.
 >>> from htpy import ul, li
 >>> for chunk in ul[li["a"], li["b"]].iter_chunks():
 ...     print(f"got a chunk: {chunk!r}")
-...
 got a chunk: '<ul>'
 got a chunk: '<li>'
 got a chunk: 'a'
@@ -432,7 +437,6 @@ If you need to get the chunks of an element without parents, wrap it in a `Fragm
 >>> from htpy import li, fragment
 >>> for chunk in fragment[li["a"], li["b"]].iter_chunks():
 ...     print(f"got a chunk: {chunk!r}")
-...
 got a chunk: '<li>'
 got a chunk: 'a'
 got a chunk: '</li>'
@@ -472,8 +476,7 @@ decorators:
 ```python
 @context_b.consumer
 @context_a.consumer
-def my_component(a, b):
-    ...
+def my_component(a, b): ...
 ```
 
 ### Example
