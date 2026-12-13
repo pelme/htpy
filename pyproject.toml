@@ -42,7 +42,7 @@ tests = [
     "black",
     "django",
     "django-stubs",
-    "httpx",
+    "httpx2",
     "jinja2",
     "markdown",
     "pytest",
