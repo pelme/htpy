@@ -211,7 +211,9 @@ class HTPYParser(HTMLParser):
     def __init__(self, django: bool) -> None:
         self._collected: list[Tag | str] = []
         self._current: Tag | None = None
-        # store django block tags to make sure the html parser does not modify them
+        # The HTML parser interprets django tags in elements as HTML attributes,
+        # so we replace them with placeholders during HTML parsing
+        # and restore the actual tags before parsing the django template syntax.
         self._blocks: list[str] = []
         self._django = django
         super().__init__()
