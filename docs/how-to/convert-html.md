@@ -126,8 +126,8 @@ div[((p[f"hi {i}"] for i in item) for item in items),]
 from htpy import div, p
 
 div[
-    (p[f"hi { egg }"]) if state == 0 else (p[f"hi { spam }"]) if state == 1 else "",
-    div(f".egg.{"spam" if state else ""}")[p[f"hi { item }"]],
+    (p[f"hi {egg}"]) if state == 0 else (p[f"hi {spam}"]) if state == 1 else "",
+    div(f".egg.{'spam' if state else ''}")[p[f"hi {item}"]],
 ]
 ```
 
@@ -213,7 +213,7 @@ from django.template.defaultfilters import add
 from django.template.defaultfilters import lower
 from htpy import div, p
 
-div[p[f"{add(value,  "2")}"], p[f"{lower(value)}"]]
+div[p[f"{add(value, '2')}"], p[f"{lower(value)}"]]
 ```
 
 ### Limitations

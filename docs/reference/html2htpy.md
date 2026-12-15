@@ -130,7 +130,7 @@ from django.middleware import csrf
 from htpy import div, form, p
 
 div[
-    (p[f"hi { i }"] for i in item),
+    (p[f"hi {i}"] for i in item),
     form(method="post")[
         input(type="hidden", name="csrfmiddlewaretoken", value=csrf.get_token(request)),
     ],
