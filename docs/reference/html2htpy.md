@@ -10,7 +10,7 @@ Looking to convert existing HTML? See the [Convert HTML to htpy guide](../how-to
 
     The current implementation of html2htpy is vulnerable to injection attacks that can produce Python code that does execute arbitrary code. Contributions/improvements to html2htpy are always welcome but these problems will not be consider a security bug. See [issue #185](https://github.com/pelme/htpy/issues/185) for more details.
 ```
-usage: html2htpy [-h] [-f {auto,ruff,black,none}] [-i {yes,h,no}] [--no-shorthand] [input]
+usage: html2htpy [-h] [-f {auto,ruff,black,none}] [-t {auto,django,none}] [-i {yes,h,no}] [--no-shorthand] [input]
 
 positional arguments:
   input                 Input HTML file, e.g. home.html. Optional. If not specified, html2htpy will read from stdin.
@@ -34,6 +34,19 @@ options:
 
                         none:
                           Do not format the output code at all.
+  -t, --template {auto,django,none}
+
+                        Convert django template syntax to python.
+
+                        auto (default):
+                          - If django is installed, use `django` to handle template syntax.
+                          - If django is not installed, do not handle django template syntax.
+
+                        django:
+                          Handle django template syntax.
+
+                        none:
+                          Do not handle django template syntax.
   -i, --imports {yes,h,no}
 
                         Specify formatting for imports.
@@ -92,14 +105,8 @@ from htpy import p, section
 section(id="main-section", class_="hero is-link")[p(class_="subtitle is-3 is-spaced")["Welcome"]]
 ```
 
-## Django/Jinja variable conversion
+## Django template conversion
 
-`html2htpy` will convert Django/Jinja-style template variables to f-strings:
+`html2htpy` will try to convert some Django template syntax to python code if django is installed.
 
-```
-$ echo '<div>hi {{ name }}!</div>' | html2htpy
-
-from htpy import div
-
-div[f"hi { name }!"]
-```
+To disable this behavior pass `--template=none` to `html2htpy`.
