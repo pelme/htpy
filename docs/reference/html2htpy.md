@@ -109,4 +109,33 @@ section(id="main-section", class_="hero is-link")[p(class_="subtitle is-3 is-spa
 
 `html2htpy` will try to convert some Django template syntax to python code if django is installed.
 
+```html title="example.html"
+<div>
+    {% for i in item %}
+        <p>hi {{ i }}</p>
+    {% endfor %}
+
+    <form method="post">
+        {% csrf_token %}
+    </form>
+
+    {% if state %}
+        <p>egg</p>
+    {% endif %}
+</div>
+```
+
+```py title="$ html2htpy example.html"
+from django.middleware import csrf
+from htpy import div, form, p
+
+div[
+    (p[f"hi { i }"] for i in item),
+    form(method="post")[
+        input(type="hidden", name="csrfmiddlewaretoken", value=csrf.get_token(request)),
+    ],
+    (p["egg"]) if state else "",
+]
+```
+
 To disable this behavior pass `--template=none` to `html2htpy`.

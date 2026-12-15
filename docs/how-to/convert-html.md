@@ -221,8 +221,6 @@ div[p[f"{add(value,  "2")}"], p[f"{lower(value)}"]]
 Other typical template syntax, such as `{% extend %}` and `{% include %}`, can not be transformed this way,
 so you will often have to clean up a bit after `html2htpy` is done with its thing.
 
-There are also some edge cases were supported tags will not get converted correctly.
-
 ## VSCode Extension
 
 If you are using VSCode, you can install the [html2htpy](https://marketplace.visualstudio.com/items?itemName=dunderrrrrr.html2htpy) extension to quickly convert HTML to htpy code.
