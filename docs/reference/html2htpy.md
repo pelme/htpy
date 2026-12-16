@@ -107,35 +107,154 @@ section(id="main-section", class_="hero is-link")[p(class_="subtitle is-3 is-spa
 
 ## Django template conversion
 
-`html2htpy` will try to convert some Django template syntax to python code if django is installed.
+`html2htpy` will try to convert some Django template syntax to python code if Django is installed.
 
-```html title="example.html"
+### Supported syntax:
+#### For loops:
+``` html title="input"
 <div>
-    {% for i in item %}
-        <p>hi {{ i }}</p>
+    {% for item in items %}
+        {% for i in item %}
+            <p>hi {{ i }}</p>
+        {% endfor %}
     {% endfor %}
-
-    <form method="post">
-        {% csrf_token %}
-    </form>
-
-    {% if state %}
-        <p>egg</p>
-    {% endif %}
 </div>
 ```
 
-```py title="$ html2htpy example.html"
-from django.middleware import csrf
-from htpy import div, form, p
+``` py title="html2htpy output"
+from htpy import div, p
+
+div[((p[f"hi {i}"] for i in item) for item in items),]
+```
+
+#### If statements:
+``` html title="input"
+<div>
+    {% if state == 0 %}
+        <p>hi {{ egg }}</p>
+    {% elif state == 1 %}
+        <p>hi {{ spam }}</p>
+    {% endif %}
+    <div class="egg {% if state %}spam{% endif %}">
+        <p>hi {{ item }}</p>
+    </div>
+</div>
+```
+
+``` py title="html2htpy output"
+from htpy import div, p
 
 div[
-    (p[f"hi {i}"] for i in item),
-    form(method="post")[
-        input(type="hidden", name="csrfmiddlewaretoken", value=csrf.get_token(request)),
-    ],
-    (p["egg"]) if state else "",
+    (p[f"hi {egg}"]) if state == 0 else (p[f"hi {spam}"]) if state == 1 else "",
+    div(f".egg.{'spam' if state else ''}")[p[f"hi {item}"]],
 ]
 ```
 
-To disable this behavior pass `--template=none` to `html2htpy`.
+#### {% url %} template tag:
+``` html title="input"
+<a href="{% url "add_spam" %}">Add spam</a>
+```
+
+``` py title="html2htpy output"
+from django.urls import reverse
+import htpy as h
+
+h.a(href=reverse("add_spam"))["Add spam"]
+```
+
+#### {% static %} template tag:
+``` html title="input"
+<script type="text/javascript" src="{% static "egg.js" %}"></script>
+```
+
+``` py title="html2htpy output"
+from django.templatetags.static import static
+import htpy as h
+
+h.script(type="text/javascript", src=static("egg.js"))
+```
+
+#### {% csrf_token %} template tag:
+``` html title="input"
+<form method="post">
+    {% csrf_token %}
+</form>
+```
+
+``` py title="html2htpy output"
+from django.middleware import csrf
+import htpy as h
+
+h.form(method="post")[
+    h.input(type="hidden", name="csrfmiddlewaretoken", value=csrf.get_token(request)),
+]
+```
+
+#### Comments:
+``` html title="input"
+<div>
+    {# inline comment #}
+    <p>egg</p>
+    {% comment %} multiline comment
+    <div>
+        <p>bacon</p>
+        {% if state %}
+            <p>egg</p>
+        {% endif %}
+        <p>spam</p>
+    </div>
+    {% endcomment %}
+</div>
+```
+
+``` py title="html2htpy output"
+import htpy as h
+
+h.div[  # inline comment
+    h.p["egg"],  # multiline comment", h.div[h.p["bacon"], "
+    # (
+    #  h.p["egg"], "
+    # ) if state else "",
+    # h.p["spam"]], "
+]
+```
+
+#### Filters from django:s defaultfilters:
+``` html title="input"
+<div>
+    <p>{{ value|add: "2" }}</p>
+    <p>{{ value|lower }}</p>
+</div>
+```
+
+``` py title="html2htpy output"
+from django.template.defaultfilters import add
+from django.template.defaultfilters import lower
+from htpy import div, p
+
+div[p[f"{add(value, '2')}"], p[f"{lower(value)}"]]
+```
+
+### Limitations
+
+Other typical template syntax, such as `{% extend %}` and `{% include %}`, can not be transformed this way,
+so you will often have to clean up a bit after `html2htpy` is done with its thing.
+
+### Template Options
+
+You have a couple of options regarding templates conversion with the `-t`/`--template` flag.
+Options are `auto` (default), `django`, and `none`.
+
+`--template=auto`:
+
+Detects if Django is installed and converts Django template syntax found in the template if that is the case.
+If Django is not installed template conversion will be skipped and all template tags will be left as strings.
+
+`--template=django`:
+
+Assumes Django is available and tries to convert Django template syntax.
+If django is not installed `html2htpy` will crash.
+
+`--template=none`:
+
+Disable template syntax conversion. All template syntax will be left as strings in the htpy output.
