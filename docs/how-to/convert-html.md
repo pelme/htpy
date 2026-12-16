@@ -85,56 +85,41 @@ pbpaste | html2htpy > output.py
 powershell Get-Clipboard | html2htpy > output.py
 ```
 
-## Converting Django/Jinja templates
+## Converting Django templates
 
-`html2htpy` will convert Django/Jinja-style template variables to f-strings:
+`html2htpy` will try to convert some Django template syntax to python code.
+This utilizes Django:s template parser, so is only available if Django is installed.
 
-``` html title="input"
-<div>hi {{ name }}!</div>
-```
-
-``` py title="html2htpy output"
-from htpy import div
-
-div[f"hi {name}!"]
-```
-
-### Limitations
-
-Other typical template syntax, such as loops `{% for x in y %}`, can not be transformed this way,
-so you will often have to clean up a bit after `html2htpy` is done with its thing.
-
-See the example below:
-
-```html title="jinja.html"
-<body>
-  <h1>{{ heading }}</h1>
-  <p>Welcome to our cooking site, {{ user.name }}!</p>
-
-  <h2>Recipe of the Day: {{ recipe.name }}</h2>
-  <p>{{ recipe.description }}</p>
-
-  <h3>Instructions:</h3>
-  <ol>
-    {% for step in recipe.steps %}
-      <li>{{ step }}</li>
+```html title="example.html"
+<div>
+    {% for i in item %}
+        <p>hi {{ i }}</p>
     {% endfor %}
-  </ol>
-</body>
+
+    <form method="post">
+        {% csrf_token %}
+    </form>
+
+    {% if state %}
+        <p>egg</p>
+    {% endif %}
+</div>
 ```
 
-```py title="$ html2htpy jinja.html"
-from htpy import body, h1, h2, h3, li, ol, p
+```py title="$ html2htpy example.html"
+from django.middleware import csrf
+from htpy import div, form, p
 
-body[
-    h1[f"{heading}"],
-    p[f"Welcome to our cooking site, {user.name}!"],
-    h2[f"Recipe of the Day: {recipe.name}"],
-    p[f"{recipe.description}"],
-    h3["Instructions:"],
-    ol[" {% for step in recipe.steps %}", li[f"{step}"], " {% endfor %}"],
+div[
+    (p[f"hi {i}"] for i in item),
+    form(method="post")[
+        input(type="hidden", name="csrfmiddlewaretoken", value=csrf.get_token(request)),
+    ],
+    (p["egg"]) if state else "",
 ]
 ```
+
+Only some common Django template syntax is supported, so you will often have to clean up a bit after `html2htpy` is done with its thing.
 
 ## VSCode Extension
 
