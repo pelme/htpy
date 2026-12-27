@@ -10,8 +10,8 @@ from htpy._elements import VoidElement as VoidElement
 from htpy._fragments import Fragment as Fragment
 from htpy._fragments import comment as comment
 from htpy._fragments import fragment as fragment
-from htpy._legacy_rendering import iter_node as iter_node  # pyright: ignore[reportDeprecated]
-from htpy._legacy_rendering import render_node as render_node  # pyright: ignore[reportDeprecated]
+from htpy._legacy_rendering import iter_node as iter_node
+from htpy._legacy_rendering import render_node as render_node
 from htpy._types import Attribute as Attribute
 from htpy._types import Node as Node
 from htpy._types import Renderable as Renderable

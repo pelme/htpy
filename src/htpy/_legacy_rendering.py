@@ -20,7 +20,7 @@ if t.TYPE_CHECKING:
 @deprecated(  # type: ignore[misc,unused-ignore]
     "iter_node is deprecated and will be removed in a future release. "
     "Please use the .iter_chunks() method on elements/fragments instead."
-)  # pyright: ignore [reportUntypedFunctionDecorator]
+)
 def iter_node(x: Node) -> Iterator[str]:
     return fragment[x].iter_chunks()
 
@@ -28,6 +28,6 @@ def iter_node(x: Node) -> Iterator[str]:
 @deprecated(  # type: ignore[misc,unused-ignore]
     "render_node is deprecated and will be removed in a future release. "
     "Please use fragment instead: https://htpy.dev/usage/#fragments"
-)  # pyright: ignore [reportUntypedFunctionDecorator]
+)
 def render_node(node: Node) -> markupsafe.Markup:
     return markupsafe.Markup(fragment[node])

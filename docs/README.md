@@ -53,7 +53,7 @@ from a Python backend.
 
 ## Key Features
 
-- **Leverage static types:** Use [mypy](https://mypy.readthedocs.io/en/stable/) or [pyright](https://github.com/microsoft/pyright) to type check your code.
+- **Leverage static types:** Use a type checker to check your code.
 
 - **Great debugging:** Avoid cryptic stack traces from templates. Use your favorite Python debugger.
 

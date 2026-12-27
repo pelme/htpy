@@ -38,7 +38,7 @@ def iter_chunks_node(x: Node, context: Mapping[Context[t.Any], t.Any] | None) ->
         return
 
     if hasattr(x, "iter_chunks"):
-        yield from x.iter_chunks(context)  # pyright: ignore
+        yield from x.iter_chunks(context)
     elif isinstance(x, str | HasHtml):
         yield str(markupsafe.escape(x))
     elif isinstance(x, int):
@@ -49,10 +49,10 @@ def iter_chunks_node(x: Node, context: Mapping[Context[t.Any], t.Any] | None) ->
         _consumed_generators.add(x)
         for child in x:
             yield from iter_chunks_node(child, context)
-    elif isinstance(x, Iterable) and not isinstance(x, KnownInvalidChildren):  # pyright: ignore [reportUnnecessaryIsInstance]
+    elif isinstance(x, Iterable) and not isinstance(x, KnownInvalidChildren):
         for child in x:
             yield from iter_chunks_node(child, context)
-    elif isinstance(x, Awaitable | AsyncIterable):  # pyright: ignore[reportUnnecessaryIsInstance]
+    elif isinstance(x, Awaitable | AsyncIterable):
         raise ValueError(
             f"{x!r} can not be used in sync context. "
             "Use .aiter_chunks() to retrieve the content: https://htpy.dev/async/"

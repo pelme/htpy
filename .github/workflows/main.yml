@@ -38,9 +38,6 @@ jobs:
           - name: mypy
             python: "3.13"
             tox: mypy
-          - name: pyright
-            python: "3.13"
-            tox: pyright
           - name: ruff format
             python: "3.13"
             tox: ruff-format
