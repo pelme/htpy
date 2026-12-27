@@ -11,6 +11,7 @@ from collections.abc import (
     Iterable,
     Iterator,
     Mapping,
+    Sequence,
 )
 
 from htpy._attributes import attrs_string, id_class_names_from_css_str
@@ -68,7 +69,7 @@ class BaseElement:
     ) -> BaseElementSelf: ...
     def __call__(self: BaseElementSelf, /, *args: t.Any, **kwargs: t.Any) -> BaseElementSelf:
         id_class: str = ""
-        attr_dicts: t.Sequence[Mapping[str, Attribute]]
+        attr_dicts: Sequence[Mapping[str, Attribute]]
         attrs: dict[str, Attribute] = {}
 
         if args and not isinstance(args[0], Mapping):
