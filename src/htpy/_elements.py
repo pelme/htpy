@@ -95,7 +95,7 @@ class BaseElement:
     @deprecated(  # type: ignore[misc,unused-ignore]
         "iterating over an element is deprecated and will be removed in a future release. "
         "Please use the element.iter_chunks() method instead."
-    )  # pyright: ignore [reportUntypedFunctionDecorator]
+    )
     def __iter__(self) -> Iterator[str]:
         return self.iter_chunks()
 
@@ -133,7 +133,7 @@ def _validate_children(children: t.Any) -> None:
     # know they can be consumed multiple times, we validate them recursively now
     # rather than at render time to provide better error messages.
     if isinstance(children, list | tuple):
-        for child in children:  # pyright: ignore[reportUnknownVariableType]
+        for child in children:
             _validate_children(child)
         return
 
@@ -154,7 +154,7 @@ def _validate_children(children: t.Any) -> None:
 class Element(BaseElement):
     def __getitem__(self: ElementSelf, children: Node) -> ElementSelf:
         _validate_children(children)
-        return self.__class__(self._name, self._attrs, children)  # pyright: ignore [reportUnknownArgumentType]
+        return self.__class__(self._name, self._attrs, children)
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__} '<{self._name}{self._attrs}>...</{self._name}>'>"
@@ -211,15 +211,15 @@ def get_element(name: str) -> Element:
 
 _KnownValidChildren = (
     None
-    | AsyncIterable  # type: ignore[type-arg]  # pyright: ignore [reportMissingTypeArgument]
-    | Awaitable  # type: ignore[type-arg]  # pyright: ignore [reportMissingTypeArgument]
+    | AsyncIterable  # type: ignore[type-arg]
+    | Awaitable  # type: ignore[type-arg]
     | BaseElement
-    | ContextProvider  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
-    | ContextConsumer  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
+    | ContextProvider  # type: ignore[type-arg]
+    | ContextConsumer  # type: ignore[type-arg]
     | str
     | int
     | Fragment
     | HasHtml
-    | Callable  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
-    | Iterable  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
+    | Callable  # type: ignore[type-arg]
+    | Iterable  # type: ignore[type-arg]
 )

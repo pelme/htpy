@@ -18,7 +18,7 @@ __all__ = ["html2htpy"]
 
 
 _void_elements: set[str] = {
-    element._name  # pyright: ignore [reportPrivateUsage]
+    element._name
     for element in htpy.__dict__.values()  # type: ignore[attr-defined]
     if isinstance(element, htpy.VoidElement)
 }

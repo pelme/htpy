@@ -33,7 +33,7 @@ class Fragment:
     @deprecated(  # type: ignore[misc,unused-ignore]
         "iterating over a fragment is deprecated and will be removed in a future release. "
         "Please use the fragment.iter_chunks() method instead."
-    )  # pyright: ignore [reportUntypedFunctionDecorator]
+    )
     def __iter__(self) -> Iterator[str]:
         return self.iter_chunks()
 
@@ -62,7 +62,7 @@ class Fragment:
 class _FragmentGetter:
     def __getitem__(self, node: Node) -> Fragment:
         result = Fragment()
-        result._node = node  # pyright: ignore[reportPrivateUsage]
+        result._node = node
         return result
 
 

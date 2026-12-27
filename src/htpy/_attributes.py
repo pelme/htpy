@@ -35,7 +35,7 @@ def _class_names(items: t.Any) -> t.Any:
 def _class_names_for_items(items: t.Any) -> t.Any:
     for item in items:
         if isinstance(item, dict):
-            for k, v in item.items():  # pyright: ignore [reportUnknownVariableType]
+            for k, v in item.items():
                 if v:
                     yield k
         else:
@@ -76,7 +76,7 @@ def id_class_names_from_css_str(x: t.Any) -> Mapping[str, Attribute]:
 
 def _generate_attrs(raw_attrs: Mapping[str, Attribute]) -> Iterable[tuple[str, Attribute]]:
     for key, value in raw_attrs.items():
-        if not isinstance(key, str):  # pyright: ignore [reportUnnecessaryIsInstance]
+        if not isinstance(key, str):
             raise TypeError("Attribute key must be a string")
 
         if value is False or value is None:

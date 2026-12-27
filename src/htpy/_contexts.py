@@ -33,7 +33,7 @@ class ContextProvider(t.Generic[T]):
     @deprecated(  # type: ignore[misc,unused-ignore]
         "iterating over a context provider is deprecated and will be removed in a future release. "
         "Please use the context_provider.iter_chunks() method instead."
-    )  # pyright: ignore [reportUntypedFunctionDecorator]
+    )
     def __iter__(self) -> Iterator[str]:
         return self.iter_chunks()
 
@@ -43,12 +43,12 @@ class ContextProvider(t.Generic[T]):
     __html__ = __str__
 
     def iter_chunks(self, context: Mapping[Context[t.Any], t.Any] | None = None) -> Iterator[str]:
-        return iter_chunks_node(self.node, {**(context or {}), self.context: self.value})  # pyright: ignore [reportUnknownMemberType]
+        return iter_chunks_node(self.node, {**(context or {}), self.context: self.value})
 
     def aiter_chunks(
         self, context: Mapping[Context[t.Any], t.Any] | None = None
     ) -> AsyncIterator[str]:
-        return aiter_chunks_node(self.node, {**(context or {}), self.context: self.value})  # pyright: ignore [reportUnknownMemberType]
+        return aiter_chunks_node(self.node, {**(context or {}), self.context: self.value})
 
     @deprecated(
         "Calling .encode() on ContextProvider is deprecated and will be removed in a future release. "  # noqa: E501
@@ -75,19 +75,19 @@ class ContextConsumer(t.Generic[T]):
 
         if context_value is _NO_DEFAULT:
             raise LookupError(
-                f'Context value for "{self.context.name}" does not exist, '  # pyright: ignore
+                f'Context value for "{self.context.name}" does not exist, '
                 f"requested by {self.debug_name}()."
             )
 
         return context_value  # type: ignore[no-any-return]
 
     def iter_chunks(self, context: Mapping[Context[t.Any], t.Any] | None = None) -> Iterator[str]:
-        return iter_chunks_node(self.func(self._get_value(context)), context)  # pyright: ignore
+        return iter_chunks_node(self.func(self._get_value(context)), context)
 
     def aiter_chunks(
         self, context: Mapping[Context[t.Any], t.Any] | None = None
     ) -> AsyncIterator[str]:
-        return aiter_chunks_node(self.func(self._get_value(context)), context)  # pyright: ignore
+        return aiter_chunks_node(self.func(self._get_value(context)), context)
 
     @deprecated(
         "Calling .encode() on ContectConsumer is deprecated and will be removed in a future release. "  # noqa: E501

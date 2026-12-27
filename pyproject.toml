@@ -27,16 +27,11 @@ dev = [
     "tox-uv>=1.23.2",
     { include-group = "docs" },
     { include-group = "mypy" },
-    { include-group = "pyright" },
     { include-group = "ruff" },
     { include-group = "tests" },
 ]
-docs = [
-    "mkdocs-material==9.8.2",
-    "mkdocs-redirects==1.2.3",
-]
+docs = ["mkdocs-material==9.8.2", "mkdocs-redirects==1.2.3"]
 mypy = ["mypy"]
-pyright = ["pyright"]
 ruff = ["ruff"]
 tests = [
     "black",
@@ -75,11 +70,6 @@ packages = ["htpy", "tests"]
 exclude = ["examples", "scripts"]
 
 
-[tool.pyright]
-include = ["htpy", "tests"]
-strict = ["htpy", "tests"]
-
-
 [tool.pytest.ini_options]
 addopts = "--doctest-glob='docs/*.md'"
 
@@ -112,7 +102,6 @@ env_list = [
     "3.15",
     "docs",
     "mypy",
-    "pyright",
     "ruff-format",
     "ruff-check",
 ]
@@ -140,18 +129,6 @@ dependency_groups = ["tests", "mypy"]
 commands = [
     [
         "mypy",
-        { replace = "posargs", default = [
-            "src",
-            "tests",
-        ], extend = true },
-    ],
-]
-
-[tool.tox.env.pyright]
-dependency_groups = ["tests", "pyright"]
-commands = [
-    [
-        "pyright",
         { replace = "posargs", default = [
             "src",
             "tests",
