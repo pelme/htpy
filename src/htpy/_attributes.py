@@ -13,6 +13,13 @@ if t.TYPE_CHECKING:
     from htpy._types import Attribute
 
 
+class Validator(t.Protocol):
+    def __call__(self, *args: Mapping[str, Attribute]) -> None: ...
+
+
+attribute_validators: list[Validator] = []
+
+
 def _force_escape(value: t.Any) -> str:
     return markupsafe.escape(str(value))
 
