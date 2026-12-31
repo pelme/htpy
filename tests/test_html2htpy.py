@@ -1,7 +1,9 @@
+import html
 import textwrap
 
 import pytest
 
+import htpy as h
 from htpy.html2htpy import BlackFormatter, RuffFormatter, html2htpy
 
 
@@ -603,3 +605,54 @@ def test_convert_whitespace_only_text_outside_pre_is_dropped() -> None:
     actual = html2htpy("<div>\n  <span> </span>\n  <p>a</p>\n</div>", import_mode="no")
 
     assert actual == 'div[span, p["a"]]'
+
+
+@pytest.mark.parametrize(
+    "value",
+    ['it\'s a "test"', 'x+__import__("os")+x\'', "a\\nb \\", "line one\nline two"],
+)
+def test_attribute_and_text_values_are_escaped(value: str) -> None:
+    escaped = html.escape(value)
+    actual = html2htpy(
+        f'<div title="{escaped}">{escaped}</div>',
+        import_mode="h",
+    )
+
+    element = eval(actual.removeprefix("import htpy as h\n"), {"h": h})
+
+    assert str(element) == str(h.div(title=value)[value])
+
+
+@pytest.mark.parametrize("tag", ['x;__import__("os")', "x(1)", "a.b"])
+def test_invalid_tag_name_is_rejected(tag: str) -> None:
+    with pytest.raises(Exception, match="Invalid tag name"):
+        html2htpy(f"<{tag}>hi</{tag}>")
+
+
+def test_id_shorthand_is_escaped() -> None:
+    actual = html2htpy('<div id="a&quot;+b+&#39;">x</div>', import_mode="h")
+
+    element = eval(actual.removeprefix("import htpy as h\n"), {"h": h})
+
+    assert str(element) == str(h.div(id="a\"+b+'")["x"])
+
+
+@pytest.mark.parametrize("id_", ["a b", "a\nb", "a.b", "a#b"])
+def test_id_not_usable_as_shorthand(id_: str) -> None:
+    actual = html2htpy(f'<div id="{id_}" class="c\n  d">x</div>', import_mode="h")
+
+    element = eval(actual.removeprefix("import htpy as h\n"), {"h": h})
+
+    assert str(element) == str(h.div(id=id_, class_="c\n  d")["x"])
+
+
+def test_multiline_class_shorthand() -> None:
+    actual = html2htpy('<div class="c\n  d">x</div>', import_mode="no")
+
+    assert actual == 'div(".c.d")["x"]'
+
+
+def test_django_variable_after_backslash() -> None:
+    actual = html2htpy('<input pattern="\\d{{ n }}">', import_mode="no", django=True)
+
+    assert actual == 'input(pattern=f"\\\\d{n}")'

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import keyword
 import re
 import shutil
@@ -25,6 +26,12 @@ _void_elements: set[str] = {
 
 
 def _quote(x: str) -> str:
+    # The value comes from the input HTML: escape it whenever plain quoting
+    # would let it end or alter the string literal. json.dumps() keeps the
+    # double quotes that handle_f_string() looks for.
+    if "\\" in x or "\n" in x or "\r" in x or ('"' in x and "'" in x):
+        return json.dumps(x, ensure_ascii=False)
+
     if '"' in x:
         return f"'{x}'"
 
@@ -39,11 +46,11 @@ def _format_value(value: str | None) -> str:
 
 
 def _format_id_class_shorthand_attrs(id_: str, class_: str) -> str:
-    classes = class_.split(" ") if class_ else []
+    classes = class_.split()
     result = (f"#{id_}" if id_ else "") + (("." + ".".join(classes)) if classes else "")
 
     if result:
-        return f'"{result}"'
+        return _quote(result)
 
     return ""
 
@@ -67,8 +74,9 @@ def _format_dict_attrs(attrs: dict[str, str | None]) -> str:
 
 
 def _can_use_shorthand_id_class(attrs: dict[str, str | None]) -> bool:
+    id_ = attrs.get("id") or ""
     class_ = attrs.get("class") or ""
-    return "#" not in class_ and "." not in class_
+    return not re.search(r"[\s#.]", id_) and "#" not in class_ and "." not in class_
 
 
 def _format_attrs(attrs: dict[str, str | None], shorthand_id_class: bool) -> str:
@@ -149,6 +157,10 @@ class Tag:
 
     @property
     def python_element_name(self) -> str:
+        # HTMLParser accepts e.g. ";" and "(" in tag names, which must not end up
+        # in the generated code.
+        if not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", self.html_tag):
+            raise Exception(f"Error parsing html: Invalid tag name {self.html_tag!r}")
         if keyword.iskeyword(self.html_tag):
             return self.html_tag + "_"
         return self.html_tag.replace("-", "_")
@@ -609,8 +621,8 @@ def _convert_data_to_string(data: str) -> str:
 
     is_multiline = "\n" in _data
 
-    # escape unescaped dblquote: " -> \"
-    _data = re.compile(r'(?<![\\])"').sub('\\"', _data)
+    # escape backslashes and dblquotes, so the text stays inside the literal
+    _data = _data.replace("\\", "\\\\").replace('"', '\\"')
 
     template_string_pattern = re.compile(r"\{\{\s*[\w\.]+\s*\}\}")
 
