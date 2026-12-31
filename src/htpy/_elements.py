@@ -14,7 +14,7 @@ from collections.abc import (
     Sequence,
 )
 
-from htpy._attributes import attrs_string, id_class_names_from_css_str
+from htpy._attributes import attribute_validators, attrs_string, id_class_names_from_css_str
 from htpy._contexts import ContextConsumer, ContextProvider
 from htpy._fragments import Fragment
 from htpy._render_async import aiter_chunks_node
@@ -77,8 +77,14 @@ class BaseElement:
         else:
             attr_dicts = args
 
+        kwargs_dict = {_python_to_html_name(k): v for k, v in kwargs.items()}
+
+        for validator in attribute_validators:
+            validator(*attr_dicts, kwargs_dict)
+
         for attr_dict in attr_dicts:
             attrs.update(attr_dict)
+        attrs.update(kwargs_dict)
 
         return self.__class__(
             self._name,
@@ -86,7 +92,6 @@ class BaseElement:
                 {
                     **(id_class_names_from_css_str(id_class) if id_class else {}),
                     **attrs,
-                    **{_python_to_html_name(k): v for k, v in kwargs.items()},
                 }
             ),
             self._children,

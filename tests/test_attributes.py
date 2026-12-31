@@ -5,7 +5,12 @@ import typing as t
 import pytest
 from markupsafe import Markup
 
-from htpy import button, div, th
+from htpy import (
+    Attribute,
+    button,
+    div,
+    th,
+)
 
 if t.TYPE_CHECKING:
     from collections.abc import Mapping
@@ -228,3 +233,37 @@ def test_invalid_attribute_key(not_an_attr: t.Any) -> None:
 def test_invalid_attribute_value(not_an_attr: t.Any) -> None:
     with pytest.raises(TypeError, match="Attribute value must be a string"):
         div(foo=not_an_attr)
+
+
+class CustomDictSubclass(dict[str, Attribute]):
+    pass
+
+
+def test_attribute_validation() -> None:
+    from htpy._attributes import attribute_validators
+
+    validator_called = False
+
+    def validator(*args: Mapping[str, Attribute]) -> None:
+        a, b, c = args
+        assert a == {"a": "A"}
+        assert isinstance(b, CustomDictSubclass)
+        assert b == {"b": "B"}
+        assert c == {"kw-a": "x", "kw-b": "y"}
+
+        nonlocal validator_called
+        validator_called = True
+
+    attribute_validators.append(validator)
+
+    try:
+        _ = div(
+            {"a": "A"},
+            CustomDictSubclass({"b": "B"}),
+            kw_a="x",
+            kw_b="y",
+        )
+    finally:
+        attribute_validators.clear()
+
+    assert validator_called
